@@ -25,6 +25,12 @@ namespace Daireaux
             }
         }
 
+        /// <summary>
+        /// Se marca cuando se crea, edita o borra algo desde los formularios, para que
+        /// la pantalla principal recargue productos, unidades y ubicaciones.
+        /// </summary>
+        public static bool MasterDataDirty { get; set; }
+
         public static void ResetClient()
         {
             if (_client != null) _client.Dispose();

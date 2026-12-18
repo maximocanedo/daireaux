@@ -1,0 +1,34 @@
+﻿<Page
+    x:Class="Daireaux.Views.ManagePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="12,12,12,8">
+            <TextBlock Text="DAIREAUX" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" />
+            <TextBlock Text="administrar" Style="{StaticResource HeaderTextBlockStyle}" />
+        </StackPanel>
+
+        <ListView x:Name="EntityList" Grid.Row="1" Margin="12,0,12,0" IsItemClickEnabled="True" SelectionMode="None"
+                  ItemClick="OnEntityClick" ItemContainerStyle="{StaticResource ListItemStyle}">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="0,8,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="44" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="22" HorizontalAlignment="Left" />
+                        <TextBlock Grid.Column="1" Text="{Binding Title}" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</Page>

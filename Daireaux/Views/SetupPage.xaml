@@ -28,6 +28,16 @@
                 <PasswordBox x:Name="ApiKeyBox" Header="API key" Margin="0,12,0,0"
                              PlaceholderText="Pegá tu API key acá" />
 
+                <Button x:Name="ScanQrButton" Margin="0,8,0,0" HorizontalAlignment="Stretch" Click="OnScanQrClick">
+                    <StackPanel Orientation="Horizontal">
+                        <FontIcon Glyph="&#xE722;" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,8,0" />
+                        <TextBlock Text="Escanear el QR de la API key" />
+                    </StackPanel>
+                </Button>
+                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                           Text="En Grocy, en Administrar claves de API, tocá el ícono de QR de la clave. El QR completa también la dirección del servidor." />
+
                 <CheckBox x:Name="IgnoreCertBox" Margin="0,12,0,0"
                           Content="Aceptar certificados HTTPS no confiables (autofirmados)" />
 

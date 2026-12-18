@@ -14,7 +14,10 @@ namespace Daireaux.Views
 {
     public sealed partial class MainPage : Page
     {
+        const int StockPivotIndex = 0;
         const int ShoppingPivotIndex = 1;
+        const int TasksPivotIndex = 2;
+        const int ChoresPivotIndex = 3;
 
         Dictionary<int, Product> _products = new Dictionary<int, Product>();
         Dictionary<int, QuantityUnit> _units = new Dictionary<int, QuantityUnit>();
@@ -42,7 +45,8 @@ namespace Daireaux.Views
             }
 
             // Al volver del detalle de un producto solo hace falta refrescar los datos.
-            await LoadAllAsync(e.NavigationMode != NavigationMode.Back);
+            // Si se editó algo en los formularios, también se recargan productos, unidades, etc.
+            await LoadAllAsync(e.NavigationMode != NavigationMode.Back || App.MasterDataDirty);
         }
 
         // ================================================================== Carga de datos
@@ -57,8 +61,16 @@ namespace Daireaux.Views
             {
                 if (includeMasterData || _products.Count == 0)
                 {
+                    App.MasterDataDirty = false;
                     try
                     {
+                        try
+                        {
+                            var info = await client.GetSystemInfoAsync();
+                            if (info != null && info.GrocyVersion != null) SettingsService.GrocyVersion = info.GrocyVersion.Version;
+                        }
+                        catch (Exception) { }
+
                         var productsTask = client.GetProductsAsync();
                         var unitsTask = client.GetQuantityUnitsAsync();
                         var locationsTask = client.GetLocationsAsync();
@@ -273,10 +285,15 @@ namespace Daireaux.Views
             var toList = new MenuFlyoutItem { Text = "agregar a la lista de compras…" };
             toList.Click += async (s, a) => { if (await StockActions.AddToShoppingListAsync(App.Client, item.ProductId, item.Name, item.Unit, _currentListId)) await LoadShoppingAsync(); };
 
+            var edit = new MenuFlyoutItem { Text = "editar producto" };
+            edit.Click += (s, a) => Frame.Navigate(typeof(EntityEditPage), new EditRequest { Definition = EntityCatalog.Products, Id = item.ProductId });
+
             menu.Items.Add(consume);
             menu.Items.Add(open);
             menu.Items.Add(purchase);
             menu.Items.Add(toList);
+            menu.Items.Add(new MenuFlyoutSeparator());
+            menu.Items.Add(edit);
             menu.ShowAt(element);
         }
 
@@ -365,6 +382,10 @@ namespace Daireaux.Views
                 menu.Items.Add(purchase);
             }
 
+            var edit = new MenuFlyoutItem { Text = "editar" };
+            edit.Click += (s, a) => Frame.Navigate(typeof(EntityEditPage), new EditRequest { Definition = EntityCatalog.ShoppingListItems, Id = item.Id, Title = item.Title });
+            menu.Items.Add(edit);
+
             var delete = new MenuFlyoutItem { Text = "eliminar" };
             delete.Click += async (s, a) =>
             {
@@ -382,7 +403,7 @@ namespace Daireaux.Views
             menu.ShowAt(element);
         }
 
-        async void OnAddShoppingClick(object sender, RoutedEventArgs e)
+        async Task AddShoppingAsync()
         {
             Product selected = null;
             var productBox = new AutoSuggestBox
@@ -520,7 +541,12 @@ namespace Daireaux.Views
         {
             var task = e.ClickedItem as GrocyTask;
             if (task == null) return;
-            if (!await Dialogs.ConfirmAsync(task.Name, "¿Marcar la tarea como completada?", "Completar")) return;
+            await CompleteTaskAsync(task, true);
+        }
+
+        async Task CompleteTaskAsync(GrocyTask task, bool confirm)
+        {
+            if (confirm && !await Dialogs.ConfirmAsync(task.Name, "¿Marcar la tarea como completada?", "Completar")) return;
 
             SetBusy(true);
             try
@@ -542,7 +568,12 @@ namespace Daireaux.Views
         {
             var chore = e.ClickedItem as Chore;
             if (chore == null) return;
-            if (!await Dialogs.ConfirmAsync(chore.ChoreName, "¿Registrar que se hizo ahora?", "Registrar")) return;
+            await ExecuteChoreAsync(chore, true);
+        }
+
+        async Task ExecuteChoreAsync(Chore chore, bool confirm)
+        {
+            if (confirm && !await Dialogs.ConfirmAsync(chore.ChoreName, "¿Registrar que se hizo ahora?", "Registrar")) return;
 
             SetBusy(true);
             try
@@ -565,11 +596,128 @@ namespace Daireaux.Views
         void OnPivotSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (AddButton == null) return;
-            var shopping = MainPivot.SelectedIndex == ShoppingPivotIndex;
+            var index = MainPivot.SelectedIndex;
+            var shopping = index == ShoppingPivotIndex;
             var v = shopping ? Visibility.Visible : Visibility.Collapsed;
-            AddButton.Visibility = v;
             AddMissingButton.Visibility = v;
             RemoveDoneButton.Visibility = v;
+            ScanButton.Visibility = index == StockPivotIndex || shopping ? Visibility.Visible : Visibility.Collapsed;
+            switch (index)
+            {
+                case StockPivotIndex: AddButton.Label = "nuevo producto"; break;
+                case ShoppingPivotIndex: AddButton.Label = "agregar"; break;
+                case TasksPivotIndex: AddButton.Label = "nueva tarea"; break;
+                case ChoresPivotIndex: AddButton.Label = "nuevo quehacer"; break;
+            }
+        }
+
+        async void OnAddClick(object sender, RoutedEventArgs e)
+        {
+            switch (MainPivot.SelectedIndex)
+            {
+                case StockPivotIndex:
+                    Frame.Navigate(typeof(EntityEditPage), new EditRequest { Definition = EntityCatalog.Products });
+                    break;
+                case ShoppingPivotIndex:
+                    await AddShoppingAsync();
+                    break;
+                case TasksPivotIndex:
+                    Frame.Navigate(typeof(EntityEditPage), new EditRequest { Definition = EntityCatalog.Tasks });
+                    break;
+                case ChoresPivotIndex:
+                    Frame.Navigate(typeof(EntityEditPage), new EditRequest { Definition = EntityCatalog.Chores });
+                    break;
+            }
+        }
+
+        async void OnScanClick(object sender, RoutedEventArgs e)
+        {
+            if (MainPivot.SelectedIndex == ShoppingPivotIndex)
+            {
+                // Escanear para agregar a la lista de compras.
+                await BarcodeFlow.ScanAsync(Frame, async productId =>
+                {
+                    Product p;
+                    _products.TryGetValue(productId, out p);
+                    var name = p != null ? p.Name : "producto";
+                    var unit = p != null ? FindUnit(p.QuIdStock) : null;
+                    if (await StockActions.AddToShoppingListAsync(App.Client, productId, name, unit, _currentListId))
+                        await LoadShoppingAsync();
+                });
+            }
+            else
+            {
+                // Escanear para abrir el producto.
+                await BarcodeFlow.ScanAsync(Frame, productId =>
+                {
+                    Frame.Navigate(typeof(ProductPage), productId);
+                    return Task.CompletedTask;
+                });
+            }
+        }
+
+        void OnManageClick(object sender, RoutedEventArgs e)
+        {
+            Frame.Navigate(typeof(ManagePage));
+        }
+
+        void OnTaskRightTapped(object sender, RightTappedRoutedEventArgs e)
+        {
+            var element = sender as FrameworkElement;
+            var task = element != null ? element.DataContext as GrocyTask : null;
+            if (task == null) return;
+            e.Handled = true;
+
+            var menu = new MenuFlyout();
+            var complete = new MenuFlyoutItem { Text = "completar" };
+            complete.Click += async (s, a) => await CompleteTaskAsync(task, false);
+            var edit = new MenuFlyoutItem { Text = "editar" };
+            edit.Click += (s, a) => Frame.Navigate(typeof(EntityEditPage), new EditRequest { Definition = EntityCatalog.Tasks, Id = task.Id });
+            var delete = new MenuFlyoutItem { Text = "eliminar" };
+            delete.Click += async (s, a) => await DeleteAndReloadAsync("tasks", task.Id, task.Name, LoadTasksAsync);
+            menu.Items.Add(complete);
+            menu.Items.Add(edit);
+            menu.Items.Add(delete);
+            menu.ShowAt(element);
+        }
+
+        void OnChoreRightTapped(object sender, RightTappedRoutedEventArgs e)
+        {
+            var element = sender as FrameworkElement;
+            var chore = element != null ? element.DataContext as Chore : null;
+            if (chore == null) return;
+            e.Handled = true;
+
+            var menu = new MenuFlyout();
+            var execute = new MenuFlyoutItem { Text = "registrar que se hizo" };
+            execute.Click += async (s, a) => await ExecuteChoreAsync(chore, false);
+            var edit = new MenuFlyoutItem { Text = "editar" };
+            edit.Click += (s, a) => Frame.Navigate(typeof(EntityEditPage), new EditRequest { Definition = EntityCatalog.Chores, Id = chore.ChoreId });
+            var delete = new MenuFlyoutItem { Text = "eliminar" };
+            delete.Click += async (s, a) => await DeleteAndReloadAsync("chores", chore.ChoreId, chore.ChoreName, LoadChoresAsync);
+            menu.Items.Add(execute);
+            menu.Items.Add(edit);
+            menu.Items.Add(delete);
+            menu.ShowAt(element);
+        }
+
+        async Task DeleteAndReloadAsync(string entity, int id, string name, Func<Task> reload)
+        {
+            if (!await Dialogs.ConfirmAsync("Eliminar", "¿Eliminar \"" + name + "\"? Esto no se puede deshacer.", "Eliminar")) return;
+            SetBusy(true);
+            try
+            {
+                await App.Client.DeleteObjectAsync(entity, id);
+                await reload();
+            }
+            catch (Exception ex)
+            {
+                await Dialogs.ShowErrorAsync(ex);
+            }
+            finally
+            {
+                SetBusy(false);
+            }
         }
 
         async void OnRefreshClick(object sender, RoutedEventArgs e)

@@ -11,6 +11,10 @@
             <AppBarButton Icon="Add" Label="comprar" Click="OnPurchaseClick" />
             <AppBarButton Icon="Shop" Label="a la lista" Click="OnAddToListClick" />
             <CommandBar.SecondaryCommands>
+                <AppBarButton Label="editar producto" Click="OnEditProductClick" />
+                <AppBarButton Label="escanear código de barras para este producto" Click="OnScanBarcodeClick" />
+                <AppBarButton Label="escribir código de barras para este producto" Click="OnTypeBarcodeClick" />
+                <AppBarButton Label="eliminar producto" Click="OnDeleteProductClick" />
                 <AppBarButton Label="actualizar" Click="OnRefreshClick" />
             </CommandBar.SecondaryCommands>
         </CommandBar>
@@ -44,6 +48,37 @@
 
                 <TextBlock x:Name="DescriptionText" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap"
                            Margin="0,16,0,0" Visibility="Collapsed" />
+
+                <TextBlock Text="entradas de stock" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,4" />
+                <TextBlock Text="Tocá una entrada para editarla; mantené apretado para más opciones." TextWrapping="Wrap"
+                           Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                <ItemsControl x:Name="EntriesList" Margin="0,4,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Background="Transparent" Margin="0,4,0,4" Tapped="OnEntryTapped" RightTapped="OnEntryRightTapped">
+                                <TextBlock Text="{Binding Title}" Style="{StaticResource ItemTitleStyle}" />
+                                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource ItemSubtitleStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="EntriesEmpty" Text="No hay stock de este producto." Style="{StaticResource BodyTextBlockStyle}"
+                           Margin="0,4,0,0" Visibility="Collapsed" />
+
+                <TextBlock Text="códigos de barras" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,4" />
+                <ItemsControl x:Name="BarcodesList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Background="Transparent" Margin="0,4,0,4" Tapped="OnBarcodeTapped" RightTapped="OnBarcodeRightTapped">
+                                <TextBlock Text="{Binding Title}" Style="{StaticResource ItemTitleStyle}" />
+                                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource ItemSubtitleStyle}"
+                                           Visibility="{Binding HasSubtitle, Converter={StaticResource BoolToVisibility}}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="BarcodesEmpty" Text="Sin códigos de barras. Agregá uno desde el menú ···." TextWrapping="Wrap"
+                           Style="{StaticResource BodyTextBlockStyle}" Margin="0,4,0,0" Visibility="Collapsed" />
 
                 <TextBlock x:Name="ErrorText" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap"
                            Margin="0,16,0,0" Visibility="Collapsed" />

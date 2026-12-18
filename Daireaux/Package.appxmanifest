@@ -51,5 +51,7 @@
     <Capability Name="internetClient" />
     <!-- Necesario para servidores Grocy en la red local (192.168.x.x, .local, etc.) -->
     <Capability Name="privateNetworkClientServer" />
+    <!-- Cámara para escanear el QR de la API key y códigos de barras -->
+    <DeviceCapability Name="webcam" />
   </Capabilities>
 </Package>
