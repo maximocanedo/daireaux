@@ -60,10 +60,18 @@ en la configuración local de la app.
 4. Opción A, por USB: conectá el teléfono, elegí **Dispositivo** como destino
    y ejecutá (F5 / Ctrl+F5).
 5. Opción B, con paquete: *Proyecto › Publicar › Crear paquetes de la aplicación*
-   → *Instalación de prueba* (sideloading). Visual Studio te ofrece crear un
-   certificado de prueba. Después instalá el `.appxbundle` (y las dependencias
-   de la carpeta `Dependencies\ARM`) con el *Portal de dispositivos* del teléfono
-   o con `WinAppDeployCmd`.
+   → *Instalación de prueba* (sideloading), arquitectura **ARM**, configuración
+   **Release**. El paquete se firma con el certificado de prueba del repo
+   (`Daireaux/Daireaux_TemporaryKey.pfx`, sin contraseña, `CN=Max`).
+   Después instalalo con el *Portal de dispositivos* del teléfono
+   (*Apps › Instalar aplicación*): elegí el `.appx`/`.appxbundle`, en
+   **Certificado** subí `Daireaux/Daireaux_TemporaryKey.cer` y agregá las
+   dependencias de la carpeta `Dependencies\ARM`. También sirve `WinAppDeployCmd`.
+
+> El certificado es solo de prueba. Si preferís uno propio, en Visual Studio
+> abrí `Package.appxmanifest` › *Empaquetado* › *Elegir certificado* › *Crear*;
+> el nombre del publicador tiene que seguir siendo `CN=Max` o cambiarlo también
+> en el manifiesto.
 
 ## Configuración en la app
 

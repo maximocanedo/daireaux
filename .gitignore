@@ -191,6 +191,8 @@ ClientBin/
 *.dbproj.schemaview
 *.jfm
 *.pfx
+# Certificado de prueba del proyecto (sin contraseña, solo para sideloading)
+!Daireaux/Daireaux_TemporaryKey.pfx
 *.publishsettings
 node_modules/
 orleans.codegen.cs
