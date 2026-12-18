@@ -1,0 +1,47 @@
+﻿<Page
+    x:Class="Daireaux.Views.SetupPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="12,12,12,0">
+            <TextBlock Text="DAIREAUX" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" />
+            <TextBlock Text="conectar" Style="{StaticResource HeaderTextBlockStyle}" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="12,12,12,24" MaxWidth="480" HorizontalAlignment="Stretch">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,16"
+                           Style="{StaticResource BodyTextBlockStyle}"
+                           Text="Ingresá la dirección de tu servidor Grocy y una API key. La API key se crea en Grocy desde el menú de usuario (arriba a la derecha) › Administrar claves de API." />
+
+                <TextBox x:Name="UrlBox" Header="Dirección del servidor"
+                         PlaceholderText="http://192.168.0.10:9283"
+                         InputScope="Url" IsSpellCheckEnabled="False" />
+
+                <PasswordBox x:Name="ApiKeyBox" Header="API key" Margin="0,12,0,0"
+                             PlaceholderText="Pegá tu API key acá" />
+
+                <CheckBox x:Name="IgnoreCertBox" Margin="0,12,0,0"
+                          Content="Aceptar certificados HTTPS no confiables (autofirmados)" />
+
+                <Button x:Name="ConnectButton" Content="Conectar" Margin="0,20,0,0"
+                        HorizontalAlignment="Stretch" Click="OnConnectClick" />
+
+                <ProgressBar x:Name="Progress" IsIndeterminate="True" Margin="0,12,0,0" Visibility="Collapsed" />
+
+                <TextBlock x:Name="StatusText" TextWrapping="Wrap" Margin="0,12,0,0"
+                           Style="{StaticResource BodyTextBlockStyle}" />
+
+                <Button x:Name="LogoutButton" Content="Olvidar este servidor" Margin="0,24,0,0"
+                        HorizontalAlignment="Stretch" Click="OnLogoutClick" Visibility="Collapsed" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>
