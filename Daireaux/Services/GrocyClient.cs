@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Daireaux.Models;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Windows.Security.Cryptography.Certificates;
 using Windows.Web;
 using Windows.Web.Http;
@@ -222,6 +223,102 @@ namespace Daireaux.Services
         public Task CompleteTaskAsync(int taskId)
         {
             return SendAsync(HttpMethod.Post, "tasks/" + taskId + "/complete", new Dictionary<string, object>());
+        }
+
+        // ---------------------------------------------------------------- CRUD genérico (/objects)
+
+        public Task<List<JObject>> GetObjectsAsync(string entity, string query = null, string order = null)
+        {
+            var path = "objects/" + entity;
+            var args = new List<string>();
+            if (!string.IsNullOrEmpty(query)) args.Add("query%5B%5D=" + Uri.EscapeDataString(query));
+            if (!string.IsNullOrEmpty(order)) args.Add("order=" + Uri.EscapeDataString(order));
+            if (args.Count > 0) path += "?" + string.Join("&", args);
+            return GetAsync<List<JObject>>(path);
+        }
+
+        /// <summary>Un objeto cualquiera de la entidad, para saber qué campos tiene esta versión de Grocy.</summary>
+        public async Task<JObject> GetSampleObjectAsync(string entity)
+        {
+            var list = await GetAsync<List<JObject>>("objects/" + entity + "?limit=1");
+            return list != null && list.Count > 0 ? list[0] : null;
+        }
+
+        public Task<JObject> GetObjectAsync(string entity, int id)
+        {
+            return GetAsync<JObject>("objects/" + entity + "/" + id);
+        }
+
+        /// <summary>Crea un objeto y devuelve su id.</summary>
+        public async Task<int?> CreateObjectAsync(string entity, JObject data)
+        {
+            var json = await SendAsync(HttpMethod.Post, "objects/" + entity, data);
+            try
+            {
+                var result = JObject.Parse(json);
+                var id = result["created_object_id"];
+                if (id != null && id.Type != JTokenType.Null) return id.Value<int>();
+            }
+            catch (Exception) { }
+            return null;
+        }
+
+        public Task UpdateObjectAsync(string entity, int id, JObject data)
+        {
+            return SendAsync(HttpMethod.Put, "objects/" + entity + "/" + id, data);
+        }
+
+        public Task DeleteObjectAsync(string entity, int id)
+        {
+            return SendAsync(HttpMethod.Delete, "objects/" + entity + "/" + id, null);
+        }
+
+        // ---------------------------------------------------------------- Entradas de stock y códigos de barras
+
+        public Task<List<JObject>> GetStockEntriesAsync(int productId)
+        {
+            return GetAsync<List<JObject>>("stock/products/" + productId + "/entries");
+        }
+
+        public Task UpdateStockEntryAsync(int entryId, JObject data)
+        {
+            return SendAsync(HttpMethod.Put, "stock/entry/" + entryId, data);
+        }
+
+        public Task ConsumeStockEntryAsync(int productId, string stockId, double amount, bool spoiled)
+        {
+            var body = new Dictionary<string, object>
+            {
+                { "amount", amount },
+                { "spoiled", spoiled },
+                { "stock_entry_id", stockId },
+                { "transaction_type", "consume" }
+            };
+            return SendAsync(HttpMethod.Post, "stock/products/" + productId + "/consume", body);
+        }
+
+        public Task<List<JObject>> GetProductBarcodesAsync(int productId)
+        {
+            return GetObjectsAsync("product_barcodes", "product_id=" + productId);
+        }
+
+        public Task AddProductBarcodeAsync(int productId, string barcode)
+        {
+            var data = new JObject { ["product_id"] = productId, ["barcode"] = barcode };
+            return CreateObjectAsync("product_barcodes", data);
+        }
+
+        /// <summary>Busca un producto por código de barras. Devuelve null si no existe.</summary>
+        public async Task<ProductDetails> GetProductByBarcodeAsync(string barcode)
+        {
+            try
+            {
+                return await GetAsync<ProductDetails>("stock/products/by-barcode/" + Uri.EscapeDataString(barcode));
+            }
+            catch (GrocyException ex) when (ex.StatusCode == 400 || ex.StatusCode == 404)
+            {
+                return null;
+            }
         }
 
         // ---------------------------------------------------------------- HTTP

@@ -20,7 +20,12 @@
     <FileAlignment>512</FileAlignment>
     <ProjectTypeGuids>{A5A43C5B-DE2A-4C0C-9213-0A381AF9435A};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
     <WindowsXamlEnableOverview>true</WindowsXamlEnableOverview>
-    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <!-- Certificado de prueba autofirmado (CN=Max, igual que el Publisher del manifiesto).
+         Para instalar el paquete en el teléfono hay que confiar en Daireaux_TemporaryKey.cer. -->
+    <AppxPackageSigningEnabled>true</AppxPackageSigningEnabled>
+    <PackageCertificateKeyFile>Daireaux_TemporaryKey.pfx</PackageCertificateKeyFile>
+    <PackageCertificateThumbprint>DB518135125AC5FAAAC5C0EE19B3668EF373D0E0</PackageCertificateThumbprint>
+    <PackageCertificatePassword></PackageCertificatePassword>
     <LangVersion>7.3</LangVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x86'">
@@ -100,19 +105,34 @@
       <DependentUpon>App.xaml</DependentUpon>
     </Compile>
     <Compile Include="Converters\Converters.cs" />
+    <Compile Include="Helpers\BarcodeFlow.cs" />
     <Compile Include="Helpers\Dialogs.cs" />
     <Compile Include="Helpers\Formatting.cs" />
+    <Compile Include="Helpers\ProductPicker.cs" />
     <Compile Include="Helpers\StockActions.cs" />
+    <Compile Include="Models\EntityDefinitions.cs" />
     <Compile Include="Models\GrocyModels.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\GrocyClient.cs" />
     <Compile Include="Services\GrocyException.cs" />
     <Compile Include="Services\SettingsService.cs" />
+    <Compile Include="Views\EntityEditPage.xaml.cs">
+      <DependentUpon>EntityEditPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\EntityListPage.xaml.cs">
+      <DependentUpon>EntityListPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\MainPage.xaml.cs">
       <DependentUpon>MainPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\ManagePage.xaml.cs">
+      <DependentUpon>ManagePage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\ProductPage.xaml.cs">
       <DependentUpon>ProductPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\ScannerPage.xaml.cs">
+      <DependentUpon>ScannerPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\SetupPage.xaml.cs">
       <DependentUpon>SetupPage.xaml</DependentUpon>
@@ -132,17 +152,35 @@
     <Content Include="Assets\StoreLogo.png" />
     <Content Include="Assets\Wide310x150Logo.scale-200.png" />
     <Content Include="Properties\Default.rd.xml" />
+    <None Include="Daireaux_TemporaryKey.pfx" />
+    <None Include="Daireaux_TemporaryKey.cer" />
   </ItemGroup>
   <ItemGroup>
     <ApplicationDefinition Include="App.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Page Include="Views\EntityEditPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\EntityListPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="Views\MainPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="Views\ManagePage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="Views\ProductPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\ScannerPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -157,6 +195,10 @@
     </PackageReference>
     <PackageReference Include="Newtonsoft.Json">
       <Version>13.0.3</Version>
+    </PackageReference>
+    <!-- ZXing.Net trae una build "uap10" sin dependencias que funciona en Windows 10 Mobile. -->
+    <PackageReference Include="ZXing.Net">
+      <Version>0.16.11</Version>
     </PackageReference>
   </ItemGroup>
   <PropertyGroup Condition=" '$(VisualStudioVersion)' == '' or '$(VisualStudioVersion)' &lt; '14.0' ">

@@ -13,6 +13,7 @@ namespace Daireaux.Services
     {
         const string ServerUrlKey = "ServerUrl";
         const string IgnoreCertKey = "IgnoreCertificateErrors";
+        const string GrocyVersionKey = "GrocyVersion";
         const string VaultResource = "Daireaux.Grocy";
         const string VaultUser = "api-key";
 
@@ -28,6 +29,25 @@ namespace Daireaux.Services
         {
             get { var v = Local.Values[IgnoreCertKey]; return v is bool && (bool)v; }
             set { Local.Values[IgnoreCertKey] = value; }
+        }
+
+        /// <summary>Versión de Grocy informada por el servidor (p. ej. "4.2.0").</summary>
+        public static string GrocyVersion
+        {
+            get { return Local.Values[GrocyVersionKey] as string; }
+            set { Local.Values[GrocyVersionKey] = value; }
+        }
+
+        /// <summary>Versión mayor de Grocy; si no se conoce se asume 4.</summary>
+        public static int GrocyMajorVersion
+        {
+            get
+            {
+                var v = GrocyVersion;
+                int major;
+                if (!string.IsNullOrEmpty(v) && int.TryParse(v.Split('.')[0], out major)) return major;
+                return 4;
+            }
         }
 
         public static string ApiKey
@@ -75,6 +95,7 @@ namespace Daireaux.Services
         {
             Local.Values.Remove(ServerUrlKey);
             Local.Values.Remove(IgnoreCertKey);
+            Local.Values.Remove(GrocyVersionKey);
             ApiKey = null;
         }
     }

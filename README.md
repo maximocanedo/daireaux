@@ -17,7 +17,27 @@ Cliente de [Grocy](https://grocy.info) para **Windows 10 Mobile** (app UWP en C#
   Desde el menú "…": agregar productos faltantes (bajo el stock mínimo) y quitar
   los ya comprados.
 - **Tareas**: tareas pendientes ordenadas por fecha; tocá una para completarla.
+  Mantené apretado para editarla o eliminarla; + para crear una.
 - **Quehaceres**: próximos quehaceres; tocá uno para registrar que se hizo.
+  Mantené apretado para editarlo o eliminarlo; + para crear uno.
+- **Administrar** (menú "…"): alta, edición y baja de productos, ubicaciones,
+  unidades, grupos de productos, tiendas, listas de compras, tareas, categorías
+  de tareas, quehaceres, baterías y equipos. Los formularios solo muestran los
+  campos que existen en tu versión de Grocy.
+- **Detalle de producto**: además de las acciones de stock, permite editar o
+  borrar el producto, editar cada entrada de stock (cantidad, vencimiento,
+  ubicación, precio, abierto), consumir o tirar una entrada puntual y administrar
+  sus códigos de barras.
+- **Escáner** (cámara):
+  - QR de la API key: en la pantalla de conexión, "Escanear el QR de la API key".
+    Lee el QR que muestra Grocy en *Administrar claves de API* y completa la
+    dirección y la clave.
+  - Códigos de barras: botón "escanear" en *stock* (abre el producto) y en
+    *compras* (lo agrega a la lista). Si el código no existe, ofrece crear el
+    producto o asignarle el código a uno existente.
+  - Usa [ZXing.Net](https://github.com/micjahn/ZXing.Net), que trae una build
+    UWP sin dependencias compatible con Windows 10 Mobile. Si la cámara no
+    enfoca, tocá la imagen; también se puede escribir el código a mano.
 
 La API key se guarda en el `PasswordVault` de Windows; la dirección del servidor,
 en la configuración local de la app.
@@ -40,10 +60,18 @@ en la configuración local de la app.
 4. Opción A, por USB: conectá el teléfono, elegí **Dispositivo** como destino
    y ejecutá (F5 / Ctrl+F5).
 5. Opción B, con paquete: *Proyecto › Publicar › Crear paquetes de la aplicación*
-   → *Instalación de prueba* (sideloading). Visual Studio te ofrece crear un
-   certificado de prueba. Después instalá el `.appxbundle` (y las dependencias
-   de la carpeta `Dependencies\ARM`) con el *Portal de dispositivos* del teléfono
-   o con `WinAppDeployCmd`.
+   → *Instalación de prueba* (sideloading), arquitectura **ARM**, configuración
+   **Release**. El paquete se firma con el certificado de prueba del repo
+   (`Daireaux/Daireaux_TemporaryKey.pfx`, sin contraseña, `CN=Max`).
+   Después instalalo con el *Portal de dispositivos* del teléfono
+   (*Apps › Instalar aplicación*): elegí el `.appx`/`.appxbundle`, en
+   **Certificado** subí `Daireaux/Daireaux_TemporaryKey.cer` y agregá las
+   dependencias de la carpeta `Dependencies\ARM`. También sirve `WinAppDeployCmd`.
+
+> El certificado es solo de prueba. Si preferís uno propio, en Visual Studio
+> abrí `Package.appxmanifest` › *Empaquetado* › *Elegir certificado* › *Crear*;
+> el nombre del publicador tiene que seguir siendo `CN=Max` o cambiarlo también
+> en el manifiesto.
 
 ## Configuración en la app
 
@@ -66,9 +94,11 @@ o usá HTTP dentro de tu red local.
 Daireaux/
   App.xaml(.cs)            Arranque, navegación y botón Atrás
   Models/GrocyModels.cs    Modelos de la API (Newtonsoft.Json)
+  Models/EntityDefinitions.cs  Campos de los formularios de cada entidad
   Services/GrocyClient.cs  Cliente HTTP de la API REST de Grocy
   Services/SettingsService.cs  URL + API key (PasswordVault)
   Helpers/                 Formato de fechas/cantidades, diálogos, acciones de stock
   Converters/              Colores según vencimiento
-  Views/                   SetupPage, MainPage (Pivot), ProductPage
+  Views/                   SetupPage, MainPage (Pivot), ProductPage, ManagePage,
+                           EntityListPage/EntityEditPage (CRUD genérico), ScannerPage
 ```

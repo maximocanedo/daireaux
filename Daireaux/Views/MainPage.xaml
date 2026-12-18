@@ -7,9 +7,11 @@
 
     <Page.BottomAppBar>
         <CommandBar x:Name="AppBar" ClosedDisplayMode="Compact">
-            <AppBarButton x:Name="AddButton" Icon="Add" Label="agregar" Click="OnAddShoppingClick" Visibility="Collapsed" />
+            <AppBarButton x:Name="AddButton" Icon="Add" Label="nuevo producto" Click="OnAddClick" />
+            <AppBarButton x:Name="ScanButton" Icon="Camera" Label="escanear" Click="OnScanClick" />
             <AppBarButton Icon="Refresh" Label="actualizar" Click="OnRefreshClick" />
             <CommandBar.SecondaryCommands>
+                <AppBarButton Label="administrar (productos, ubicaciones, unidades…)" Click="OnManageClick" />
                 <AppBarButton x:Name="AddMissingButton" Label="agregar productos faltantes" Click="OnAddMissingClick" Visibility="Collapsed" />
                 <AppBarButton x:Name="RemoveDoneButton" Label="quitar los ya comprados" Click="OnRemoveDoneClick" Visibility="Collapsed" />
                 <AppBarButton Label="configuración" Click="OnSettingsClick" />
@@ -103,7 +105,7 @@
                               ItemClick="OnTaskItemClick" ItemContainerStyle="{StaticResource ListItemStyle}">
                         <ListView.ItemTemplate>
                             <DataTemplate>
-                                <Grid Background="Transparent">
+                                <Grid Background="Transparent" RightTapped="OnTaskRightTapped">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
@@ -130,7 +132,7 @@
                               ItemClick="OnChoreItemClick" ItemContainerStyle="{StaticResource ListItemStyle}">
                         <ListView.ItemTemplate>
                             <DataTemplate>
-                                <Grid Background="Transparent">
+                                <Grid Background="Transparent" RightTapped="OnChoreRightTapped">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
