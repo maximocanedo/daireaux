@@ -1,0 +1,53 @@
+﻿<Page
+    x:Class="Daireaux.Views.ProductPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <Page.BottomAppBar>
+        <CommandBar x:Name="AppBar" IsEnabled="False">
+            <AppBarButton Icon="Remove" Label="consumir" Click="OnConsumeClick" />
+            <AppBarButton Icon="OpenLocal" Label="abrir" Click="OnOpenClick" />
+            <AppBarButton Icon="Add" Label="comprar" Click="OnPurchaseClick" />
+            <AppBarButton Icon="Shop" Label="a la lista" Click="OnAddToListClick" />
+            <CommandBar.SecondaryCommands>
+                <AppBarButton Label="actualizar" Click="OnRefreshClick" />
+            </CommandBar.SecondaryCommands>
+        </CommandBar>
+    </Page.BottomAppBar>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ProgressBar x:Name="Progress" IsIndeterminate="True" Visibility="Collapsed" VerticalAlignment="Top" />
+
+        <StackPanel Grid.Row="1" Margin="12,12,12,8">
+            <TextBlock Text="DAIREAUX · PRODUCTO" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" />
+            <TextBlock x:Name="NameText" Style="{StaticResource SubheaderTextBlockStyle}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="12,0,12,24">
+                <TextBlock x:Name="StockText" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock x:Name="DueText" Style="{StaticResource BodyTextBlockStyle}" Margin="0,4,0,0" />
+
+                <Grid x:Name="DetailsGrid" Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                </Grid>
+
+                <TextBlock x:Name="DescriptionText" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap"
+                           Margin="0,16,0,0" Visibility="Collapsed" />
+
+                <TextBlock x:Name="ErrorText" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap"
+                           Margin="0,16,0,0" Visibility="Collapsed" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

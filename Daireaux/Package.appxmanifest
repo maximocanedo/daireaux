@@ -1,5 +1,4 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
@@ -7,11 +6,11 @@
   IgnorableNamespaces="uap mp">
 
   <Identity
-    Name="8c30610c-3d05-42db-9316-88282d50740c"
+    Name="1367007e-0bc4-4f6a-8da2-d7fb0b1f6a5e"
     Publisher="CN=Max"
     Version="1.0.0.0" />
 
-  <mp:PhoneIdentity PhoneProductId="8c30610c-3d05-42db-9316-88282d50740c" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
+  <mp:PhoneIdentity PhoneProductId="1367007e-0bc4-4f6a-8da2-d7fb0b1f6a5e" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
   <Properties>
     <DisplayName>Daireaux</DisplayName>
@@ -20,7 +19,7 @@
   </Properties>
 
   <Dependencies>
-    <TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.0.0" MaxVersionTested="10.0.0.0" />
+    <TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.14393.0" MaxVersionTested="10.0.15063.0" />
   </Dependencies>
 
   <Resources>
@@ -35,15 +34,22 @@
         DisplayName="Daireaux"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png"
-        Description="Daireaux"
+        Description="Cliente de Grocy para Windows 10 Mobile"
         BackgroundColor="transparent">
-        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png"/>
-        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" ShortName="Daireaux">
+          <uap:ShowNameOnTiles>
+            <uap:ShowOn Tile="square150x150Logo"/>
+            <uap:ShowOn Tile="wide310x150Logo"/>
+          </uap:ShowNameOnTiles>
+        </uap:DefaultTile>
+        <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#0B7A55"/>
       </uap:VisualElements>
     </Application>
   </Applications>
 
   <Capabilities>
     <Capability Name="internetClient" />
+    <!-- Necesario para servidores Grocy en la red local (192.168.x.x, .local, etc.) -->
+    <Capability Name="privateNetworkClientServer" />
   </Capabilities>
 </Package>
